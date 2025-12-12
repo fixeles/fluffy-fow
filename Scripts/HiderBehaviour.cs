@@ -2,19 +2,19 @@ using UnityEngine;
 
 namespace FPS.FoW
 {
-    [RequireComponent(typeof(FogHider))]
-    public abstract class HiderBehaviour : MonoBehaviour
+    internal interface IVisibilityListener
     {
-        private void Awake()
+        void SetVisibilityInternal(bool visible);
+    }
+
+    [RequireComponent(typeof(FogHider))]
+    public abstract class HiderBehaviour : MonoBehaviour, IVisibilityListener
+    {
+        void IVisibilityListener.SetVisibilityInternal(bool isVisible)
         {
-            GetComponent<IHider>().VisibilityChangedEvent += OnVisionStatusChanged;
+            OnVisionStatusChanged(isVisible);
         }
 
-        private void OnDestroy()
-        {
-            GetComponent<IHider>().VisibilityChangedEvent -= OnVisionStatusChanged;
-        }
-
-        public abstract void OnVisionStatusChanged(bool isVisible);
+        protected abstract void OnVisionStatusChanged(bool isVisible);
     }
 }

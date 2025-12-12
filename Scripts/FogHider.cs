@@ -22,6 +22,7 @@ namespace FPS.FoW
         public event Action<bool> VisibilityChangedEvent;
         private Transform _cachedTransform;
         private bool _isVisible;
+        private IVisibilityListener[] _visibilityListeners; //todo: get in editor?
 
         public Vector3 Position => _cachedTransform.position;
         bool IHider.IsVisible => _isVisible;
@@ -35,12 +36,15 @@ namespace FPS.FoW
                     return;
 
                 _isVisible = value;
+                foreach (var listener in _visibilityListeners)
+                    listener.SetVisibilityInternal(value);
                 VisibilityChangedEvent?.Invoke(value);
             }
         }
 
         private void Awake()
         {
+            _visibilityListeners = GetComponents<IVisibilityListener>();
             HiderSpawnedEvent?.Invoke(this);
             _cachedTransform = transform;
         }

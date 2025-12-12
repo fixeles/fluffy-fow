@@ -8,7 +8,7 @@ namespace FPS.FoW
 {
     internal class FogCell : MonoBehaviour
     {
-        public static event Action<FogCell> VisionStatusChangedEvent;
+        public static event Action<FogCell, bool> VisionStatusChangedEvent;
         private Mesh _fogPlaneMesh;
         private NativeArray<Vector3> _fogPlaneVertices;
         private Color[] _fogPlaneColors;
@@ -22,12 +22,12 @@ namespace FPS.FoW
 
         private void OnBecameVisible()
         {
-            VisionStatusChangedEvent?.Invoke(this);
+            VisionStatusChangedEvent?.Invoke(this, true);
         }
 
         private void OnBecameInvisible()
         {
-            VisionStatusChangedEvent?.Invoke(this);
+            VisionStatusChangedEvent?.Invoke(this, false);
         }
 
         public void Init(Color color)
