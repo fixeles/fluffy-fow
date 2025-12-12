@@ -32,11 +32,6 @@ namespace FPS.FoW
 
         public void Init(Color color)
         {
-            // if (gameObject.layer == 0)
-            // {
-            //     Debug.LogError("Error: Fog plane is missing the FOW layer!");
-            // }
-
             _fogPlaneMesh = GetComponent<MeshFilter>().mesh;
 
             _fogPlaneVertices = new(_fogPlaneMesh.vertices.Length, Allocator.Persistent);
@@ -72,8 +67,7 @@ namespace FPS.FoW
                 _revealForces[i] = revealers[i].RevealForce;
             }
 
-            var job = new FogPlaneJob(
-                _fogPlaneAlphaResult,
+            var job = new FogPlaneJob(_fogPlaneAlphaResult,
                 _fogPlaneVertices,
                 fogPlaneHeight,
                 _revealersPositions,

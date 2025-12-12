@@ -10,15 +10,15 @@ namespace FPS.FoW
         event Action<bool> VisibilityChangedEvent;
     }
 
-    internal interface IRevealable : IHider
+    internal interface IHiderInternal : IHider
     {
         new bool IsVisible { get; internal set; }
     }
 
-    public class FogHider : MonoBehaviour, IRevealable
+    public class FogHider : MonoBehaviour, IHiderInternal
     {
-        internal static event Action<IRevealable> HiderSpawnedEvent;
-        internal static event Action<IRevealable> HiderDestroyedEvent;
+        internal static event Action<IHiderInternal> HiderSpawnedEvent;
+        internal static event Action<IHiderInternal> HiderDestroyedEvent;
         public event Action<bool> VisibilityChangedEvent;
         private Transform _cachedTransform;
         private bool _isVisible;
@@ -26,7 +26,7 @@ namespace FPS.FoW
         public Vector3 Position => _cachedTransform.position;
         bool IHider.IsVisible => _isVisible;
 
-        bool IRevealable.IsVisible
+        bool IHiderInternal.IsVisible
         {
             get => _isVisible;
             set

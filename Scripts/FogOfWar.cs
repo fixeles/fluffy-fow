@@ -8,8 +8,9 @@ namespace FPS.FoW
 {
     internal class FogOfWar : MonoBehaviour
     {
+        private HidersVisibilitySystem _hidersVisibilitySystem;
         private readonly List<IRevealer> _revealers = new();
-        private readonly HashSet<IRevealable> _hiders = new();
+        private readonly List<IHiderInternal> _hiders = new();
         private readonly HashSet<FogCell> _visibleCells = new();
 
         [SerializeField] private float _edgeSharpness = 1;
@@ -18,33 +19,24 @@ namespace FPS.FoW
         private float _fogHeight;
 
 
-        private bool IsHiderVisible(IHider hider)
-        {
-            foreach (var revealer in _revealers)
-            {
-                if ((hider.Position - revealer.Position).sqrMagnitude <
-                    revealer.Radius * revealer.Radius * revealer.RevealForce * revealer.RevealForce)
-                {
-                    return true;
-                }
-            }
-
-            return false;
-        }
-
         private void Awake()
         {
+            _hidersVisibilitySystem = new HidersVisibilitySystem(_hiders, _revealers);
             _fogHeight = transform.position.y;
             var mainCamera = Camera.main;
             Assert.IsNotNull(mainCamera, "Mark main camera by tag 'MainCamera'");
-            var fowCamera = mainCamera.transform.GetChild(0).GetComponent<Camera>();
-            Debug.LogError(fowCamera.name);
-            Assert.IsNotNull(mainCamera, "Place FoWCamera prefab on MainCamera");
+            
+            Camera fowCamera = null;
+            for (int i = 0; i < mainCamera.transform.childCount; i++)
+            {
+                if (mainCamera.transform.GetChild(i).TryGetComponent(out fowCamera))
+                    break;
+            }
+            Assert.IsNotNull(fowCamera, "Place FoWCamera prefab on MainCamera");
 
             fowCamera.depth = mainCamera.depth + 1;
             fowCamera.farClipPlane = mainCamera.farClipPlane;
             fowCamera.nearClipPlane = mainCamera.nearClipPlane;
-
 
             if (_fogGridBuilder.CreatedCells.Length == 0)
                 BuildFogGrid();
@@ -59,12 +51,12 @@ namespace FPS.FoW
             FogRevealer.RevealerActivityEvent += OnRevealerActivityChanged;
         }
 
-        private void OnHiderDestroyed(IRevealable hider)
+        private void OnHiderDestroyed(IHiderInternal hider)
         {
             _hiders.Remove(hider);
         }
 
-        private void OnHiderSpawned(IRevealable hider)
+        private void OnHiderSpawned(IHiderInternal hider)
         {
             _hiders.Add(hider);
         }
@@ -85,8 +77,10 @@ namespace FPS.FoW
 
         private void UpdateVisibleCells(FogCell cell)
         {
-            if (!_visibleCells.Add(cell))
+            if (_visibleCells.Contains(cell))
                 _visibleCells.Remove(cell);
+            else
+                _visibleCells.Add(cell);
         }
 
         [ContextMenu(nameof(BuildFogGrid))]
@@ -97,16 +91,14 @@ namespace FPS.FoW
 
         private void Update()
         {
-            //todo: job?
-            foreach (var hider in _hiders)
-                hider.IsVisible = IsHiderVisible(hider);
-
+            _hidersVisibilitySystem.Update();
             foreach (var cell in _visibleCells)
                 cell.StartJob(_revealers, _fogHeight, _edgeSharpness);
         }
 
         private void LateUpdate()
         {
+            _hidersVisibilitySystem.LateUpdate();
             foreach (var cell in _visibleCells)
                 cell.FinishJob();
         }
