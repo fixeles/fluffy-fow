@@ -1,0 +1,16 @@
+﻿{
+  "name": "com.fps.fow",
+  "author": "Fixeles",
+  "displayName": "Fluffy Fog of War",
+  "unity": "2022.3",
+  "version": "0.0.2",
+  "keywords": [
+    "Fluffy Pixels",
+    "fps"
+  ],
+  "dependencies": {},
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/fixeles/fluffy-fow"
+  }
+}
